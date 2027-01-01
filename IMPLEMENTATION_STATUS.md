@@ -5,6 +5,18 @@
 **Current milestone:** Deployment recovery (September 20, 2026)
 **Status:** Frontend dependency repair verified locally; paid database recovery declined, free replacement proposed
 
+## January 1, 2027 — Docker Make commands
+
+- `make start` builds the development images, waits for PostgreSQL, migrates Django, and
+  waits for API readiness and the public Demo page. `make stop`, `make restart`,
+  `make status`, and `make logs` manage the stack.
+- Verified Compose startup on Linux with and without service `.env` files. A stop/start kept
+  the same PostgreSQL cluster. Confirmed Django migrations, frontend-to-backend connectivity,
+  and the sample triage flow in desktop and mobile Chromium.
+- The Docker frontend uses Turbopack because Webpack dev mode returned an AuthKit layout
+  error on the public Demo route in the container. The existing native commands continue to
+  select their bundler by platform. `render.yaml` is unchanged.
+
 ## January 1, 2027 — local repository setup
 
 - Verified checkout `72992d6` against `origin/main`. Installed the existing dependency
