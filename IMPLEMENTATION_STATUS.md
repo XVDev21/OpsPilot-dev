@@ -5,6 +5,28 @@
 **Current milestone:** Deployment recovery (September 20, 2026)
 **Status:** Frontend dependency repair verified locally; paid database recovery declined, free replacement proposed
 
+## January 1, 2027 — local repository setup
+
+- Verified checkout `72992d6` against `origin/main`. Installed the existing dependency
+  manifests with Node 24 and Python 3.14 on the Linux workspace host.
+- Created private, Git-ignored `frontend/.env` and `backend/.env` files. Django uses a dedicated
+  local PostgreSQL 18 instance at `127.0.0.1:55432` with database `opspilot`. All migrations
+  applied and Django reported database readiness. Live WorkOS and AI provider credentials
+  still require configuration.
+- The root `Makefile` provides install, local start, migration, verification, and Render API
+  deployment commands. `render.yaml` was preserved. Hosted infrastructure was untouched.
+- Frontend ESLint, typecheck, Vitest, and production build passed. Backend Ruff, pytest,
+  Django system checks, and migration drift checks passed. Chromium completed the sample
+  triage flow on desktop and mobile, including light, dark, system, and reduced-motion checks.
+- Linux Make commands use Turbopack because the Webpack metadata loader fails on the apostrophe
+  in this checkout path. The Windows Make commands use the existing Webpack scripts.
+- The dependency audit reported five production advisories, including one critical. The Render
+  deploy target was dry-run only. Live authentication and hosted deployment remain unverified.
+- On this host, select Node 24 in new shells with
+  `export PATH="$HOME/.local/share/opspilot-node24/node_modules/node/bin:$PATH"`.
+  If local PostgreSQL stops, restart it with
+  `"$(pg_config --bindir)/pg_ctl" -D "$HOME/.local/share/opspilot-postgres/data" -l "$HOME/.local/share/opspilot-postgres/server.log" -w start`.
+
 ## September 20, 2026 — deployment recovery
 
 - PR #61 and dependency PRs #51–#54 and #56–#60 are merged. No open PRs remained at inspection.
