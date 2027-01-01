@@ -4,6 +4,11 @@ OpsPilot is an implemented, deployed product. Do not scaffold or replace `fronte
 or `connector/`. The original bootstrap documents are historical plans, not current instructions to
 restart development.
 
+## Run a fresh clone
+
+Follow the [local setup guide](README.md#clone-and-run-locally) to configure both services,
+choose a local database, and open Demo Mode.
+
 ## Establish current state
 
 1. Verify the repository root, remote, branch, and working changes using `AGENTS.md`.

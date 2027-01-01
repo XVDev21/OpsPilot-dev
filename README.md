@@ -48,49 +48,73 @@ Deterministic public Demo Mode remains backend-independent. Gemini is the only p
 provider and the only currently verified image-analysis route. Additional cloud credentials are
 encrypted per user, while local models remain private behind an outbound connector.
 
-## Local development
+## Clone and run locally
 
-Frontend (PowerShell):
+Use Windows PowerShell with Git, Node.js 24 (including npm), and Python 3.14 (with the
+`py` launcher). GNU Make is optional. Keep the checkout on a local drive such as `C:\Dev`.
 
 ```powershell
-cd frontend
-npm install
-npm run dev
+git clone https://github.com/XVDev21/OpsPilot-dev.git
+cd OpsPilot-dev
+node --version
+py -3.14 --version
+Copy-Item -Path frontend/.env.example -Destination frontend/.env
+Copy-Item -Path backend/.env.example -Destination backend/.env
 ```
 
-Backend (PowerShell):
+Copy the templates only on a fresh checkout. Both `.env` files are Git-ignored. Replace
+`DJANGO_SECRET_KEY` and `PROVIDER_CREDENTIAL_ENCRYPTION_KEYS` in `backend/.env` and
+`WORKOS_COOKIE_PASSWORD` in `frontend/.env` with independently generated values. Generate
+each value with `py -3.14 -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+- **SQLite** works for a quick local start with the backend template defaults.
+- **PostgreSQL** requires a running local instance and an empty database owned by your local
+  app role. Set `DATABASE_URL` in `backend/.env` to
+  `postgresql://<user>:<password>@127.0.0.1:<port>/<database>`. URL-encode special characters
+  in the username and password. For local tests, use a disposable database server and a role
+  that can create Django's temporary test database.
+- **Demo Mode** works with the template defaults for WorkOS and does not require any AI API key.
+  For live sign-in and provider runs, follow the [frontend configuration](frontend/README.md)
+  and [backend configuration](backend/README.md).
+
+### With GNU Make
+
+From the repository root, run `make setup` to install dependencies and apply database
+migrations. Run `make dev-backend` and `make dev-frontend` in separate terminals.
+Run `make verify` for lint, typecheck, tests, and a production frontend build.
+
+### With PowerShell alone
+
+In the first terminal, from the repository root, install and start Django.
 
 ```powershell
 cd backend
 py -3.14 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements-dev.txt
-Copy-Item .env.example .env
-.\.venv\Scripts\python manage.py migrate
-.\.venv\Scripts\python manage.py runserver
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe manage.py migrate --noinput
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
-See `backend/README.md` for configuration and `IMPLEMENTATION_STATUS.md` for verified delivery
-state. The production-readiness initiatives and release gates live in
-`docs/09_DELIVERY_INITIATIVES_AND_RELEASE_GATES.md`. Live provider setup, credential rotation, and
-deployment requirements are documented in `docs/11_LIVE_MODE_BYOK_PROVIDER_INTEGRATIONS.md`.
-Observable runs, local setup, and reviewed delivery handoffs are documented in
-`docs/12_OBSERVABLE_WORKFLOWS_AND_MODEL_CONNECTIONS.md`. Operations Cases, durable assignment
-relationships, migration behavior, and deployment order are documented in
-`docs/13_OPERATIONS_CASES_AND_ASSIGNMENTS.md`.
-Case-first intake, evidence security, assessment confidence, WorkOS collaboration, and notification delivery
-are documented in `docs/14_CASE_FIRST_ASSESSMENTS_AND_EVIDENCE.md`.
+In the second terminal, from the repository root, install and start Next.js.
 
-## Development environment
-
-Windows only.
-
-Use PowerShell and normal Windows paths. Do not require WSL.
-
-Recommended repository location:
-
-```text
-C:\Dev\OpsPilot-AI
+```powershell
+cd frontend
+npm ci
+npm run dev -- --hostname localhost
 ```
+
+Open [Demo Mode](http://localhost:3000/demo). The [Django readiness endpoint](http://localhost:8000/api/v1/health/ready)
+should return HTTP 200 with `"database": "ok"`.
+
+## Deployment
+
+The frontend and API deploy independently. See the [Render deployment runbook](docs/10_RENDER_DEPLOYMENT_RUNBOOK.md)
+for hosting, production PostgreSQL, and readiness checks. To deploy the existing Render API,
+install and authenticate the Render CLI, then run `make deploy-render RENDER_SERVICE_ID=srv-...`
+from the repository root. The command waits for Render to finish deploying the service's
+configured Git branch. The Blueprint lives in [`render.yaml`](render.yaml).
+
+See [implementation status](IMPLEMENTATION_STATUS.md) for verified delivery and known gaps.
 
 ## Monorepo target
 
@@ -100,6 +124,7 @@ OpsPilot-AI/
 ├── backend/
 ├── docs/
 ├── AGENTS.md
+├── Makefile
 └── render.yaml
 ```
 
