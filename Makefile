@@ -17,16 +17,38 @@ endif
 
 NPM ?= npm
 RENDER ?= render
+COMPOSE ?= docker compose
 
-.PHONY: help setup install install-frontend install-backend migrate dev-frontend dev-backend lint typecheck test build verify deploy-render
+.PHONY: help start stop restart status logs setup install install-frontend install-backend migrate dev-frontend dev-backend lint typecheck test build verify deploy-render
 
 help:
+	@echo "start          Build and start Docker services, then wait for readiness"
+	@echo "stop           Stop Docker services and retain local data"
+	@echo "restart        Restart the stack and wait for readiness"
+	@echo "status         Show Docker service status"
+	@echo "logs           Follow Docker logs (optional SERVICE=frontend, backend, or db)"
 	@echo "setup          Install dependencies and apply database migrations"
 	@echo "dev-frontend   Start Next.js on localhost:3000"
 	@echo "dev-backend    Start Django on localhost:8000"
 	@echo "migrate        Apply Django migrations to the configured database"
 	@echo "verify         Run lint, typecheck, tests, and the frontend build"
 	@echo "deploy-render  Deploy the Render API with RENDER_SERVICE_ID set"
+
+start:
+	$(COMPOSE) up --build --wait --wait-timeout 180
+
+stop:
+	$(COMPOSE) down
+
+restart:
+	$(MAKE) stop
+	$(MAKE) start
+
+status:
+	$(COMPOSE) ps --all
+
+logs:
+	$(COMPOSE) logs --follow $(SERVICE)
 
 setup: install
 	$(MAKE) migrate

@@ -7,7 +7,7 @@ restart development.
 ## Run a fresh clone
 
 Follow the [local setup guide](README.md#clone-and-run-locally) to configure both services,
-choose a local database, and open Demo Mode.
+start the stack with Docker or PowerShell, and open Demo Mode.
 
 ## Establish current state
 

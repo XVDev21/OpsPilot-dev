@@ -50,6 +50,46 @@ encrypted per user, while local models remain private behind an outbound connect
 
 ## Clone and run locally
 
+### With Docker and Make
+
+Install Git, GNU Make, and Docker with the Docker Compose plugin (Compose 2.24 or newer).
+Start Docker Desktop on Windows, then run these commands in PowerShell.
+
+```powershell
+git clone https://github.com/XVDev21/OpsPilot-dev.git
+cd OpsPilot-dev
+make start
+```
+
+`make start` builds the app images, starts PostgreSQL, applies Django migrations, and waits
+for the services to respond. Run it again after pulling changes to rebuild the images. Open [Demo Mode](http://localhost:3000/demo) and check
+[Django readiness](http://localhost:8000/api/v1/health/ready). Demo Mode needs no local
+`.env` files, Node or Python installations, or external credentials.
+
+| Command | What it does |
+| --- | --- |
+| `make status` | Show container state and health |
+| `make logs` | Follow logs for all services. Add `SERVICE=backend` to view one service |
+| `make stop` | Remove the development containers and retain PostgreSQL data and uploaded evidence |
+| `make restart` | Stop and rebuild the development stack, then wait for readiness |
+
+If the native services already use ports 3000 and 8000, stop them or set different ports in
+PowerShell before starting Compose.
+
+```powershell
+$env:OPSPILOT_FRONTEND_PORT = "3300"
+$env:OPSPILOT_BACKEND_PORT = "8300"
+make start
+```
+
+For live sign-in and provider runs, configure the optional service `.env` files described
+below. Compose supplies its own database URL and internal service addresses. The Docker
+database lives in a separate local volume and has no published port. To set a custom database
+password, put a URL-safe value in `OPSPILOT_DB_PASSWORD` in the root `.env` **before the first
+start**. PostgreSQL applies that password only when initializing an empty volume.
+
+### Native setup
+
 Use Windows PowerShell with Git, Node.js 24 (including npm), and Python 3.14 (with the
 `py` launcher). GNU Make is optional. Keep the checkout on a local drive such as `C:\Dev`.
 
@@ -77,13 +117,13 @@ each value with `py -3.14 -c "import secrets; print(secrets.token_urlsafe(48))"`
   For live sign-in and provider runs, follow the [frontend configuration](frontend/README.md)
   and [backend configuration](backend/README.md).
 
-### With GNU Make
+#### Native commands with GNU Make
 
 From the repository root, run `make setup` to install dependencies and apply database
 migrations. Run `make dev-backend` and `make dev-frontend` in separate terminals.
 Run `make verify` for lint, typecheck, tests, and a production frontend build.
 
-### With PowerShell alone
+#### Native commands with PowerShell alone
 
 In the first terminal, from the repository root, install and start Django.
 
@@ -125,6 +165,7 @@ OpsPilot-AI/
 ├── docs/
 ├── AGENTS.md
 ├── Makefile
+├── compose.yaml
 └── render.yaml
 ```
 

@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: opspilot
+      POSTGRES_USER: opspilot
+      POSTGRES_PASSWORD: ${OPSPILOT_DB_PASSWORD:-opspilot-local-compose}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "opspilot", "-d", "opspilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DATABASE_URL: postgresql://opspilot:${OPSPILOT_DB_PASSWORD:-opspilot-local-compose}@db:5432/opspilot
+      FRONTEND_ORIGIN: http://localhost:${OPSPILOT_FRONTEND_PORT:-3000}
+    ports:
+      - "127.0.0.1:${OPSPILOT_BACKEND_PORT:-8000}:8000"
+    volumes:
+      - evidence-data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  frontend:
+    build: ./frontend
+    env_file:
+      - path: ./frontend/.env.example
+      - path: ./frontend/.env
+        required: false
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://backend:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:${OPSPILOT_FRONTEND_PORT:-3000}
+      NEXT_PUBLIC_WORKOS_REDIRECT_URI: http://localhost:${OPSPILOT_FRONTEND_PORT:-3000}/auth/callback
+    ports:
+      - "127.0.0.1:${OPSPILOT_FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/demo').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 10s
+      start_period: 45s
+      retries: 12
+
+volumes:
+  postgres-data:
+  evidence-data:
